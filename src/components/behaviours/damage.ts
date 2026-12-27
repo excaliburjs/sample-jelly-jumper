@@ -37,7 +37,10 @@ export class DamageComponent extends ex.Component {
 
     const dead = killable?.dead ?? false
 
-    const other = event.other
+    // collision events target the other Collider, read .owner for the entity
+    const other = event.other.owner
+    if (!(other instanceof ex.Actor)) return
+
     const damageable = other.get(DamageableComponent)
 
     // prevent race condition with player's onPreCollisionResolve where it determines if it's stomping the enemy

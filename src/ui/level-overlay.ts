@@ -8,7 +8,7 @@ import { GameManager } from '../state/game'
  * The UI overlay that displays during the level
  */
 export class LevelOverlay extends ex.ScreenElement {
-  private playerQuery!: ex.TagQuery<'player'>
+  private playerQuery!: ex.Query
   private coinCounter!: CoinCounter
 
   constructor() {
@@ -20,12 +20,14 @@ export class LevelOverlay extends ex.ScreenElement {
   }
 
   get player() {
-    return this.playerQuery.entities[0] as Player
+    return this.playerQuery.entities[0] as unknown as Player
   }
 
   onInitialize(engine: ex.Engine<any>): void {
     this.coinCounter = new CoinCounter({ z: this.z })
-    this.playerQuery = engine.currentScene.world.queryTags(['player'])
+    this.playerQuery = engine.currentScene.world.query({
+      tags: { all: ['player'] },
+    })
 
     this.coinCounter.pos = ex.vec(16, 16)
 
@@ -56,7 +58,7 @@ export class LevelOverlay extends ex.ScreenElement {
 class CoinCounter extends ex.ScreenElement {
   private label!: ex.Label
 
-  constructor(args: ex.ActorArgs = {}) {
+  constructor(args: ex.ActorOptions = {}) {
     super({
       ...args,
       anchor: ex.vec(0, 0.5),

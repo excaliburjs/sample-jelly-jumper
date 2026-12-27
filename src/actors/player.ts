@@ -240,11 +240,9 @@ export default class Player extends PhysicsActor {
       ...args,
       name: 'player',
       anchor: new ex.Vector(0.5, 1),
-      width: 16,
-      height: 16,
       collisionType: ex.CollisionType.Active,
       collisionGroup: CollisionGroup.Player,
-      collider: ex.Shape.Box(12, 12, ex.vec(0.5, 1)),
+      collider: ex.Colliders.Box(12, 12, ex.vec(0.5, 1)),
     })
 
     // we'll handle gravity ourselves
@@ -262,8 +260,8 @@ export default class Player extends PhysicsActor {
         if (!this.scene?.entities.find((e) => e instanceof FakeDie)) {
           this.scene?.add(
             new FakeDie({
-              x: this.getGlobalPos().x,
-              y: this.getGlobalPos().y,
+              x: this.globalPos.x,
+              y: this.globalPos.y,
             })
           )
         }
@@ -406,8 +404,11 @@ export default class Player extends PhysicsActor {
   ): void {
     super.onPreCollisionResolve(self, other, side, contact)
 
-    const stompable = other.owner.has(StompableComponent)
-      ? other.owner.get(StompableComponent)
+    const otherActor = other.owner
+    if (!(otherActor instanceof ex.Actor)) return
+
+    const stompable = otherActor.has(StompableComponent)
+      ? otherActor.get(StompableComponent)
       : undefined
 
     if (stompable) {
@@ -415,7 +416,7 @@ export default class Player extends PhysicsActor {
         stompable && !stompable.stomped && stompable.isBeingStomped(this)
 
       if (didStomp) {
-        this.stomp(other.owner)
+        this.stomp(otherActor)
         contact.cancel()
       }
     }
@@ -427,11 +428,14 @@ export default class Player extends PhysicsActor {
     side: ex.Side,
     contact: ex.CollisionContact
   ): void {
-    if (contact.isCanceled()) {
+    if (contact.isCanceled) {
       return
     }
 
-    const otherBody = other.owner.get(ex.BodyComponent)
+    const otherActor = other.owner
+    if (!(otherActor instanceof ex.Actor)) return
+
+    const otherBody = otherActor.get(ex.BodyComponent)
 
     if (
       otherBody?.collisionType === ex.CollisionType.Fixed ||
@@ -442,7 +446,7 @@ export default class Player extends PhysicsActor {
       // player landed on the ground
       if (side === ex.Side.Bottom && wasInAir) {
         // stop moving if we landed on a bouncepad
-        if (other.owner instanceof Bouncepad) {
+        if (otherActor instanceof Bouncepad) {
           this.vel.x = 0
         }
 
@@ -602,7 +606,7 @@ export default class Player extends PhysicsActor {
         function* (this: Player): ReturnType<ex.CoroutineGenerator> {
           const duration = 70
           const scaleTo = 1 + 1 * this.FX_SQUISH_AMOUNT
-          const easing = ex.EasingFunctions.EaseOutCubic
+          const easing = ex.easeOutCubic
           const force = this.vel.y
 
           let elapsed = 0
@@ -612,9 +616,8 @@ export default class Player extends PhysicsActor {
             elapsed += yield 1
 
             if (elapsed < duration) {
-              this.squishGraphic(
-                easing(Math.min(elapsed, duration), 1, scaleTo, duration)
-              )
+              const t = easing(Math.min(elapsed, duration) / duration)
+              this.squishGraphic(1 + (scaleTo - 1) * t)
             }
           }
 
@@ -625,9 +628,8 @@ export default class Player extends PhysicsActor {
             elapsed += yield 1
 
             if (elapsed < duration) {
-              this.squishGraphic(
-                easing(Math.min(elapsed, duration), scaleTo, 1, duration * 2)
-              )
+              const t = easing(Math.min(elapsed, duration) / (duration * 2))
+              this.squishGraphic(scaleTo + (1 - scaleTo) * t)
             }
           }
 
@@ -649,7 +651,7 @@ export default class Player extends PhysicsActor {
     // apply a squish animation when landing
     const duration = 70
     const scaleTo = 1 - this.FX_SQUISH_AMOUNT
-    const easing = ex.EasingFunctions.EaseOutCubic
+    const easing = ex.easeOutCubic
 
     ex.coroutine(
       this.scene!.engine,
@@ -660,9 +662,8 @@ export default class Player extends PhysicsActor {
         while (elapsed < duration && this.isOnGround) {
           elapsed += yield 1
 
-          this.squishGraphic(
-            easing(Math.min(elapsed, duration), 1, scaleTo, duration)
-          )
+          const t = easing(Math.min(elapsed, duration) / duration)
+          this.squishGraphic(1 + (scaleTo - 1) * t)
         }
 
         this.squishGraphic(scaleTo)
@@ -671,9 +672,8 @@ export default class Player extends PhysicsActor {
         while (elapsed < duration && this.isOnGround) {
           elapsed += yield 1
 
-          this.squishGraphic(
-            easing(Math.min(elapsed, duration), scaleTo, 1, duration)
-          )
+          const t = easing(Math.min(elapsed, duration) / duration)
+          this.squishGraphic(scaleTo + (1 - scaleTo) * t)
         }
 
         this.squishGraphic(1)
@@ -686,14 +686,12 @@ export default class Player extends PhysicsActor {
 
     if (this.isTouchingLadder) {
       // it's possible to be touching multiple ladder tiles at once - find the closet one
-      const ladder = Array.from(this.touching.ladders)
-        .sort((a, b) => {
-          return (
-            Math.abs(this.collider.bounds.bottom - a.collider.bounds.bottom) -
-            Math.abs(this.collider.bounds.bottom - b.collider.bounds.bottom)
-          )
-        })
-        .at(0)
+      const ladder = Array.from(this.touching.ladders).sort((a, b) => {
+        return (
+          Math.abs(this.collider.bounds.bottom - a.collider.bounds.bottom) -
+          Math.abs(this.collider.bounds.bottom - b.collider.bounds.bottom)
+        )
+      })[0]
 
       const dir = heldYDirection === 'Up' ? -1 : 1
 
@@ -882,8 +880,8 @@ export default class Player extends PhysicsActor {
     this.scene?.add(
       new Smoke({
         type,
-        z: this.z + 1,
         ...args,
+        z: this.z + 1,
       })
     )
   }
@@ -929,7 +927,7 @@ class PlayerControlsComponent extends ControlsComponent {
     super.onAdd?.(owner)
 
     // increment the sprint timer to toggle sprinting if we're running for SPRINT_TRIGGER_TIME
-    owner.on('postupdate', ({ delta }) => {
+    owner.on('postupdate', ({ elapsed: delta }) => {
       const isOnGround = this.owner.isOnGround
       const jumpedBeforeSprinting = !isOnGround && !this.isSprinting
       const isTurningOnGround = this.isTurning && isOnGround

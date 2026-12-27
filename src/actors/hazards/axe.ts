@@ -7,17 +7,18 @@ import { CollisionGroup } from '../../physics/collision'
 export class AxeHazard extends ex.Actor {
   private elapsedMs = 0
 
-  constructor(args: ex.ActorArgs) {
+  constructor(args: ex.ActorOptions) {
+    // pull collider-shape keys out of args so the union-typed spread doesn't
+    // conflict with the explicit collider variant below
+    const { collider, width, height, radius, color, ...rest } = args
     super({
-      ...args,
+      ...rest,
       anchor: ex.vec(0.5, 0),
-      width: 12,
-      height: 48,
       rotation: 0,
       collisionType: ex.CollisionType.Passive,
       collisionGroup: CollisionGroup.Enemy,
       // just the axe blade is the collider
-      collider: ex.Shape.Box(28, 12, ex.vec(0.5, 0.5), ex.vec(0, 42)),
+      collider: ex.Colliders.Box(28, 12, ex.vec(0.5, 0.5), ex.vec(0, 42)),
     })
 
     this.body.useGravity = false

@@ -3,7 +3,7 @@ import { GRAVITY } from '../physics/gravity'
 
 // temporary until we have a real death system
 export class FakeDie extends ex.Actor {
-  constructor(args: ex.ActorArgs) {
+  constructor(args: ex.ActorOptions) {
     super({
       ...args,
       collisionType: ex.CollisionType.Active,
@@ -29,7 +29,7 @@ export class FakeDie extends ex.Actor {
   }
 
   onPreUpdate(engine: ex.Engine, delta: number): void {
-    if (this.isOffScreen) {
+    if (this.isOffscreen) {
       this.kill()
     }
   }

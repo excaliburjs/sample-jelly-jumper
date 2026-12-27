@@ -51,7 +51,7 @@ export class ControlsComponent extends ex.Component {
       engine.input.gamepads.at(1),
       engine.input.gamepads.at(2),
       engine.input.gamepads.at(3),
-    ].find((g) => g.connected)
+    ].find((g) => g.isConnected)
   }
 
   /**
@@ -62,7 +62,8 @@ export class ControlsComponent extends ex.Component {
   getHeldXDirection(): 'Left' | 'Right' | undefined {
     const engine = this.owner.scene!.engine
 
-    for (const key of engine.input.keyboard.getKeys().slice().reverse()) {
+    // getKeys() returns the live array, so copy before reversing
+    for (const key of [...engine.input.keyboard.getKeys()].reverse()) {
       if (this.controls.Left.includes(key as any)) return 'Left'
       if (this.controls.Right.includes(key as any)) return 'Right'
     }
@@ -76,7 +77,8 @@ export class ControlsComponent extends ex.Component {
   getHeldYDirection(): 'Up' | 'Down' | undefined {
     const engine = this.owner.scene!.engine
 
-    for (const key of engine.input.keyboard.getKeys().slice().reverse()) {
+    // getKeys() returns the live array, so copy before reversing
+    for (const key of [...engine.input.keyboard.getKeys()].reverse()) {
       if (this.controls.Up.includes(key as any)) return 'Up'
       if (this.controls.Down.includes(key as any)) return 'Down'
     }

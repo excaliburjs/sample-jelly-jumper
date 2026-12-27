@@ -31,9 +31,11 @@ export class CarrierComponent extends ex.Component {
    * it moves with the platform.
    */
   onCollisionStart({ other, side }: ex.CollisionStartEvent): void {
-    if (other.get(CarriableComponent)?.canBeCarried) {
-      if (side === ex.Side.Top && !this.owner.children.includes(other)) {
-        this.addChild(other)
+    // collision events target the other Collider, read .owner for the entity
+    const actor = other.owner
+    if (actor instanceof ex.Actor && actor.get(CarriableComponent)?.canBeCarried) {
+      if (side === ex.Side.Top && !this.owner.children.includes(actor)) {
+        this.addChild(actor)
       }
     }
   }
@@ -42,8 +44,9 @@ export class CarrierComponent extends ex.Component {
    * When an actor leaves the platform remove it as a child
    */
   onCollisionEnd({ other }: ex.CollisionEndEvent): void {
-    if (this.owner.children.includes(other)) {
-      this.removeChild(other)
+    const actor = other.owner
+    if (actor instanceof ex.Actor && this.owner.children.includes(actor)) {
+      this.removeChild(actor)
     }
   }
 

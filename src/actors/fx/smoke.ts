@@ -42,7 +42,7 @@ const variants = {
   },
 }
 
-export interface SmokeArgs extends ex.ActorArgs {
+export type SmokeArgs = ex.ActorOptions & {
   type: 'puff' | 'land'
 }
 export class Smoke extends ex.Actor {

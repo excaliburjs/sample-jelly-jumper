@@ -15,15 +15,18 @@ export class LostCoin extends CoinItem {
   BOUNCE = 1
   FRICTION = 0.1
 
-  constructor(args: ex.ActorArgs) {
+  constructor(args: ex.ActorOptions) {
+    // pull collider-shape keys out of args so the union-typed spread doesn't
+    // conflict with the explicit width/height variant below
+    const { collider, width, height, radius, color, ...rest } = args
     super({
+      ...rest,
       anchor: ex.vec(0.5, 0.5),
       collisionType: ex.CollisionType.Active,
       collisionGroup: CollisionGroup.PhysicalItem,
+      z: 500,
       width: 8,
       height: 8,
-      z: 500,
-      ...args,
     })
 
     this.pos.x += this.width * this.anchor.x

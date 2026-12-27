@@ -3,15 +3,18 @@ import { DamageComponent } from '../../components/behaviours/damage'
 import { CollisionGroup } from '../../physics/collision'
 
 export class SpikeTile extends ex.Actor {
-  constructor(args: ex.ActorArgs) {
+  constructor(args: ex.ActorOptions) {
+    // pull collider-shape keys out of args so the union-typed spread doesn't
+    // conflict with the explicit width/height variant below
+    const { collider, width, height, radius, color, ...rest } = args
     super({
-      ...args,
+      ...rest,
       name: 'spike',
       anchor: ex.vec(0, 0),
-      width: 16,
-      height: 16,
       collisionType: ex.CollisionType.Fixed,
       collisionGroup: CollisionGroup.Ground,
+      width: 16,
+      height: 16,
     })
 
     this.addComponent(

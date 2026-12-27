@@ -9,7 +9,7 @@ export class Tween {
 
   private _startValue: number = 0
   private _targetValue: number = 0
-  private _easing: ex.EasingFunction
+  private _easing: ex.Easing
   private _duration: number = 0
   private _elapsed: number = 0
 
@@ -17,11 +17,11 @@ export class Tween {
     engine: ex.Engine,
     value: number,
     opts: {
-      easing?: ex.EasingFunction
+      easing?: ex.Easing
       duration?: number
     }
   ) {
-    const { easing = ex.EasingFunctions.Linear, duration = 1000 } = opts
+    const { easing = ex.linear, duration = 1000 } = opts
     this.engine = engine
     this.value = value
     this._startValue = value
@@ -33,14 +33,11 @@ export class Tween {
 
   onUpdate = (ev: ex.PreUpdateEvent<ex.Engine>) => {
     if (this._elapsed < this._duration) {
-      this._elapsed = Math.min(this._duration, this._elapsed + ev.delta)
+      this._elapsed = Math.min(this._duration, this._elapsed + ev.elapsed)
 
-      this.value = this._easing(
-        this._elapsed,
-        this._startValue,
-        this._targetValue,
-        this._duration
-      )
+      const t = this._easing(this._elapsed / this._duration)
+      this.value =
+        this._startValue + (this._targetValue - this._startValue) * t
     }
   }
 

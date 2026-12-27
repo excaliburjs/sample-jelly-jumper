@@ -18,7 +18,7 @@ export class StompableComponent extends ex.Component {
   isBeingStomped(other: PhysicsActor) {
     // a lenient check to see if we stomped on the enemy by using the previous position.y
     // (we could check for side === ex.Side.Bottom, but depending on the angle you stomp an enemy, it might not be the case)
-    const otherPosDelta = other.getGlobalPos().sub(other.getGlobalOldPos())
+    const otherPosDelta = other.globalPos.sub(other.getGlobalOldPos())
 
     return (
       other.collider.bounds.bottom - otherPosDelta.y <

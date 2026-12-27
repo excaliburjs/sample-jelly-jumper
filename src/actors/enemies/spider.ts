@@ -27,7 +27,7 @@ const variants = {
   },
 }
 
-export interface SpiderEnemyArgs extends ex.ActorArgs {
+export type SpiderEnemyArgs = ex.ActorOptions & {
   type: keyof typeof variants
 }
 
@@ -38,10 +38,13 @@ export class SpiderEnemy extends EnemyActor {
   direction: 'left' | 'right' = 'left'
 
   constructor(args: SpiderEnemyArgs) {
+    // pull collider-shape keys out of args so the union-typed spread doesn't
+    // conflict with the explicit collider variant below
+    const { collider, width, height, radius, color, ...rest } = args
     super({
-      ...args,
+      ...rest,
       anchor: ex.vec(0.5, 32 / 48),
-      collider: ex.Shape.Box(24, 4, ex.vec(0.5, 1)),
+      collider: ex.Colliders.Box(24, 4, ex.vec(0.5, 1)),
     })
 
     this.spritesheet = variants[args.type].spritesheet
@@ -103,12 +106,14 @@ export class SpiderEnemy extends EnemyActor {
     side: ex.Side,
     contact: ex.CollisionContact
   ): void {
-    if (other instanceof Player) {
+    // collision events target the other Collider, read .owner for the entity
+    const otherActor = other.owner
+    if (otherActor instanceof Player) {
       return
     }
 
-    if (other.owner instanceof ex.Actor) {
-      if (other.owner.body.collisionType === ex.CollisionType.Passive) {
+    if (otherActor instanceof ex.Actor) {
+      if (otherActor.body.collisionType === ex.CollisionType.Passive) {
         return
       }
     }

@@ -28,7 +28,7 @@ const variants = {
   },
 }
 
-export interface BirdEnemyArgs extends ex.ActorArgs {
+export type BirdEnemyArgs = ex.ActorOptions & {
   type: keyof typeof variants
 }
 
@@ -45,11 +45,14 @@ export class BirdEnemy extends EnemyActor {
   private initialPos: ex.Vector
 
   constructor(args: BirdEnemyArgs) {
+    // pull collider-shape keys out of args so the union-typed spread doesn't
+    // conflict with the explicit collider variant below
+    const { collider, width, height, radius, color, ...rest } = args
     super({
-      ...args,
+      ...rest,
       stompDuration: 1500,
       anchor: ex.vec(0.5, 0.6),
-      collider: ex.Shape.Box(16, 5, ex.vec(0.5, 1)),
+      collider: ex.Colliders.Box(16, 5, ex.vec(0.5, 1)),
       collisionType: ex.CollisionType.Passive,
     })
 

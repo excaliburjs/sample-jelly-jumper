@@ -9,7 +9,7 @@ export class PhysicsActor extends ex.Actor {
 
   private _oldPosGlobal = ex.vec(0, 0)
 
-  constructor(args: ex.ActorArgs) {
+  constructor(args: ex.ActorOptions) {
     super(args)
     this.addComponent(new CarriableComponent())
   }
@@ -21,7 +21,7 @@ export class PhysicsActor extends ex.Actor {
       this.isOnGround = this.touching.bottom.size > 0
     })
     this.on('postupdate', () => {
-      this._oldPosGlobal = this.getGlobalPos().clone()
+      this._oldPosGlobal = this.globalPos.clone()
     })
   }
 

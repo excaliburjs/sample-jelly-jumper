@@ -49,7 +49,7 @@ const middle = new ex.Sprite({
   },
 })
 
-export interface MovingPlatformArgs extends ex.ActorArgs {
+export type MovingPlatformArgs = ex.ActorOptions & {
   oneWay?: boolean
 }
 
@@ -58,12 +58,15 @@ export class MovingPlatform extends ex.Actor {
     { oneWay = true, ...args }: MovingPlatformArgs,
     cb: (actions: ex.ActionsComponent) => any
   ) {
+    // pull collider-shape keys out of args so the union-typed spread doesn't
+    // conflict with the explicit color variant below
+    const { collider, width, height, radius, ...rest } = args
     super({
+      ...rest,
       color: ex.Color.Green,
       anchor: ex.vec(0, 0),
       collisionType: ex.CollisionType.Fixed,
       collisionGroup: CollisionGroup.Ground,
-      ...args,
     })
 
     const middleWidth = this.width - 32

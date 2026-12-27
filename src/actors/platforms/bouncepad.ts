@@ -29,7 +29,7 @@ const variants = {
   },
 }
 
-export interface BouncepadArgs extends ex.ActorArgs {
+export type BouncepadArgs = ex.ActorOptions & {
   type?: keyof typeof variants
 }
 
@@ -50,8 +50,11 @@ export class Bouncepad extends ex.Actor {
   private colliderShape: ex.PolygonCollider
 
   constructor({ type = 'green', ...args }: BouncepadArgs) {
+    // pull collider-shape keys out of args so the union-typed spread doesn't
+    // conflict with the explicit width/height variant below
+    const { collider, width, height, radius, color, ...rest } = args
     super({
-      ...args,
+      ...rest,
       name: 'bouncepad',
       anchor: ex.vec(0.5, 1),
       width: 16,
@@ -80,8 +83,8 @@ export class Bouncepad extends ex.Actor {
       ),
     })
 
-    this.colliderShape = ex.Shape.Box(16, 16, this.anchor)
-    this.collider.set(this.colliderShape)
+    this.colliderShape = ex.Colliders.Box(16, 16, this.anchor)
+    this.collider.use(this.colliderShape)
 
     this.addTag('bouncepad')
     this.addComponent(this.animation)

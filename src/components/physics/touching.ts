@@ -1,6 +1,17 @@
 import * as ex from 'excalibur'
 import { ClimbableComponent } from './climbable'
 
+/**
+ * In Excalibur v1, entities like TileMap are Entities (not Actors) that still
+ * have a BodyComponent. Collision events can target any of them.
+ */
+function getBody(entity: unknown): ex.BodyComponent | undefined {
+  if (entity instanceof ex.Entity) {
+    return entity.get(ex.BodyComponent) ?? undefined
+  }
+  return undefined
+}
+
 type Side = 'left' | 'right' | 'top' | 'bottom'
 
 /**
@@ -34,10 +45,13 @@ export class TouchingComponent extends ex.Component {
 
   onAdd(owner: ex.Actor): void {
     // collect up all of the collisionstart/end events for each frame
+    // collision events target the other Collider, read .owner for the entity
     owner.on('collisionstart', (ev) => {
-      if (ev.other.collider) {
-        if (ev.other.body?.collisionType === ex.CollisionType.Passive) {
-          this.passives.add(ev.other)
+      const other = ev.other.owner
+      const body = getBody(other)
+      if (body) {
+        if (body.collisionType === ex.CollisionType.Passive) {
+          this.passives.add(other as ex.Actor)
         } else {
           const side = ev.side.toLowerCase() as
             | 'left'
@@ -47,7 +61,7 @@ export class TouchingComponent extends ex.Component {
 
           this.contacts.set(ev.contact.id, {
             contact: ev.contact,
-            actor: ev.other,
+            actor: other as ex.Actor,
             side,
           })
           this.updateSides()
@@ -56,11 +70,15 @@ export class TouchingComponent extends ex.Component {
     })
 
     owner.on('collisionend', (ev) => {
-      if (ev.other.body?.collisionType === ex.CollisionType.Passive) {
-        this.passives.delete(ev.other)
-      } else {
-        this.contacts.delete(ev.lastContact.id)
-        this.updateSides()
+      const other = ev.other.owner
+      const body = getBody(other)
+      if (body) {
+        if (body.collisionType === ex.CollisionType.Passive) {
+          this.passives.delete(other as ex.Actor)
+        } else {
+          this.contacts.delete(ev.lastContact.id)
+          this.updateSides()
+        }
       }
     })
   }

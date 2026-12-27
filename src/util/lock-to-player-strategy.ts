@@ -37,7 +37,7 @@ export class LockToPlayerStrategy implements ex.CameraStrategy<Player> {
   constructor(target: Player) {
     this.target = target
     this.xOffset = new Tween(this.target.scene!.engine, 0, {
-      easing: ex.EasingFunctions.Linear,
+      easing: ex.linear,
       duration: this.TURN_TWEEN_DURATION,
     })
     this.turn('right', true)
@@ -45,7 +45,7 @@ export class LockToPlayerStrategy implements ex.CameraStrategy<Player> {
 
   action(target: Player, camera: ex.Camera, engine: ex.Engine, delta: number) {
     // get global position of target as target.pos is relative to its parent
-    const targetPos = target.getGlobalPos()
+    const targetPos = target.globalPos
 
     const relativeX = targetPos.x - camera.pos.x + this.xOffset.value
     const relativeY = targetPos.y - camera.pos.y

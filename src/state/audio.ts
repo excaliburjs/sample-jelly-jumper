@@ -39,10 +39,11 @@ export abstract class AudioManager {
    * Plays a sound effect if the sound is not already playing
    */
   static playSfx(sfx: ex.Sound, opts: PlaySfxOptions = {}) {
-    const { volume = AudioManager.levels.get(sfx), force = false } = opts
+    const { volume, force = false } = opts
 
-    if (force || !sfx.isPlaying()) {
-      sfx.play(volume)
+    if (force || !sfx.isPlaying) {
+      // AudioManager.init already sets sound.volume, so play without overriding it
+      sfx.play(volume === undefined ? undefined : { volume })
     }
   }
 }

@@ -5,7 +5,7 @@ import { KillableComponent } from '../components/behaviours/killable'
 import { CollisionGroup } from '../physics/collision'
 import { DamageComponent } from '../components/behaviours/damage'
 
-export interface EnemyActorArgs extends ex.ActorArgs {
+export type EnemyActorArgs = ex.ActorOptions & {
   stompDuration?: number
 }
 

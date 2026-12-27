@@ -10,14 +10,17 @@ export class CoinItem extends ex.Actor {
   elapsedMs = 0
   collected = false
 
-  constructor(args: ex.ActorArgs) {
+  constructor(args: ex.ActorOptions) {
+    // pull collider-shape keys out of args so the union-typed spread doesn't
+    // conflict with the explicit width/height variant below
+    const { collider, width, height, radius, color, ...rest } = args
     super({
+      ...rest,
       anchor: ex.vec(0.5, 0.75),
       collisionType: ex.CollisionType.Passive,
       collisionGroup: CollisionGroup.Item,
       width: 8,
       height: 8,
-      ...args,
     })
 
     this.pos.x += this.width * this.anchor.x

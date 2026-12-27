@@ -16,15 +16,18 @@ export class CircularSawHazard extends PhysicsActor {
 
   lastGroundHit: ex.RayCastHit | null = null
 
-  constructor(args: ex.ActorArgs) {
+  constructor(args: ex.ActorOptions) {
+    // pull collider-shape keys out of args so the union-typed spread doesn't
+    // conflict with the explicit width/height variant below
+    const { collider, width, height, radius, color, ...rest } = args
     super({
-      ...args,
+      ...rest,
       name: 'circular-saw',
       anchor: ex.vec(0.5, 0.5),
-      width: 4,
-      height: 4,
       collisionType: ex.CollisionType.Passive,
       collisionGroup: CollisionGroup.Enemy,
+      width: 4,
+      height: 4,
     })
 
     this.pos.x += this.width * this.anchor.x
@@ -131,11 +134,8 @@ class RenderTopHalfMaterial extends ex.Material {
     })
 
     owner.on('predraw', () => {
-      this.update((shader) => {
-        shader.trySetUniformFloat(
-          'u_rotation',
-          owner.graphics.current!.rotation
-        )
+      this.update(({ uniforms }) => {
+        uniforms.u_rotation = owner.graphics.current!.rotation
       })
     })
   }
